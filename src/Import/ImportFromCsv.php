@@ -318,8 +318,8 @@ class ImportFromCsv
                 }
             } // End process each field in the current line
 
-            if (!empty($existingPrimaryKeys[$set[$this->config->matchBy]])) {
-                $set[$this->config->primaryKey] = $existingPrimaryKeys[$set[$this->config->matchBy]];
+            if (!empty($existingPrimaryKeys[mb_strtolower(trim((string) $set[$this->config->matchBy]))])) {
+                $set[$this->config->primaryKey] = $existingPrimaryKeys[mb_strtolower(trim((string) $set[$this->config->matchBy]))];
             }
 
             // Auto-insert "tstamp"
@@ -574,7 +574,7 @@ class ImportFromCsv
                 continue;
             }
 
-            $matchFieldValues[] = $value;
+            $matchFieldValues[] = trim(mb_strtolower(trim((string) $value)));
         }
 
         if ([] === $matchFieldValues) {
@@ -585,7 +585,7 @@ class ImportFromCsv
         $qb
             ->select("t.$matchBy", "t.$primaryKey")
             ->from($tableName, 't')
-            ->where($qb->expr()->in("t.$matchBy", ':matchBy'))
+            ->where($qb->expr()->in("LOWER(t.$matchBy)", ':matchBy'))
             ->setParameter(
                 'matchBy',
                 $matchFieldValues,
